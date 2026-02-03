@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Products</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-100- min-h-screen py-6-">
+
+    <div id="app" class="bg-white p-10"></div> <!-- container for all content -->
+
+    <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+    <script>
+        const userId = Cookies.get("userId") || "";
+        const userName = Cookies.get("userName") || "";
+        const app = document.getElementById("app");
+
+        if (!userId) {
+            // If not logged in, show only Login button
+            app.innerHTML = `
+                <div class="flex flex-col items-center min-h-screen- mt-40 space-y-5">
+                    <h1 class="text-3xl font-bold text-purple-700">You have to login first, Go Back to Login Page</h1>
+                    <button onclick="login()" class="bg-purple-600 text-white px-4 py-1.5 rounded-lg hover:bg-purple-700">
+                        Login
+                    </button>
+                </div>
+            `;
+
+            function login() {
+                window.location.href = "/"; // redirect to login page
+            }
+        } else {
+            // If logged in, render full Product Listing
+            app.innerHTML = `
+            <div class="flex justify-between items-center mb-6 px-2">
+                <div>
+                    <h2 class="text-2xl font-bold">Welcome <span id="userName" class="text-purple-700"></span></h2>
+                </div>
+
+                <button onclick="logout()" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg hover:bg-purple-700">
+                    Logout
+                </button>
+            </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-xl border-2 border-gray-100">
+
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold">Products <span id="dataCount" class="text-gray-500"></span></h2>
+                        <div>
+                            <button onclick="report()" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg hover:bg-purple-700">
+                                Report
+                            </button>
+                            <button onclick="addProduct()" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg hover:bg-purple-700">
+                                + Add Product
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-gray-200">
+                        <table class="min-w-full border- border-gray-200 rounded-xl-">
+                            <thead class="bg-gray-200">
+                                <tr class="text-gray-700">
+                                    <th class="px-4 py-4 border">S.no</th>
+                                    <th class="px-4 py-4 border">Item Code</th>
+                                    <th class="px-4 py-4 border">Item Name</th>
+                                    <th class="px-4 py-4 border">MRP</th>
+                                    <th class="px-4 py-4 border">Buying Price</th>
+                                    <th class="px-4 py-4 border">Selling Price</th>
+                                    <th class="px-4 py-4 border">Quantity</th>
+                                    <th class="px-4 py-4 border">Status</th>
+                                    <th class="px-4 py-4 border">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="bg-red-500- border-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("userName").innerText = userName;
+            const tableBody = document.getElementById("tableBody");
+
+            // ---------- Logout Button - Clears the cookies and reload the page ----------
+            function logout() {
+                if (!confirm("Are you sure you want to Logout?")) return;
+
+                Cookies.remove("userId");
+                Cookies.remove("userName");
+                window.location.reload();
+            }
+
+            // ---------- Add Product Button - Redirects to the add page with id ----------
+            function addProduct() {
+                window.location.href = "/addProduct";
+            }
+
+            // ---------- Report Button - Redirects to the Report page ----------
+            function report() {
+                window.location.href = "/productReport";
+            }
+
+            // ---------- View Product Button - Redirects to the view page with id ----------
+            function viewProduct(id) {
+                window.location.href = `/viewProduct?id=${id}`;
+            }
+
+            // ---------- Edit Product Button - Redirects to the edit page with id ----------
+            function editProduct(id) {
+                window.location.href = `/editProduct?id=${id}`;
+            }
+
+            // ---------- Delete Product Button - API Calling - Deletes the particular product by Id ----------
+            function deleteProduct(id) {
+                if (!confirm("Are you sure you want to delete this product?")) return;
+
+                fetch(`http://localhost:8080/api/product/deleteProductById?id=${id}`, { method: "DELETE" })
+                    .then(res => res.json())
+                    .then(data => {
+                        alert(data.message);
+                        if (data.code === 200) getProductsList();
+                    })
+                    .catch(err => alert("Something went wrong"));
+            }
+
+            // ---------- Get Products List from DB - API Calling ----------
+            function getProductsList() {
+                fetch(`http://localhost:8080/api/product/getProductList?userId=${userId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        tableBody.innerHTML = "";
+                        const products = data.data.data || [];
+                        const totalCount = data.data.count || 0;
+                        document.getElementById("dataCount").innerText = `(${totalCount})`;
+
+                        products.forEach((value, index) => {
+                            const row = document.createElement("tr");
+                            row.innerHTML = `
+                                <td class="px-4 py-2 border text-center">${index + 1}</td>
+                                <td class="px-4 py-2 border">${value.itemCode}</td>
+                                <td class="px-4 py-2 border">${value.itemName}</td>
+                                <td class="px-4 py-2 border text-right">${value.mrp}</td>
+                                <td class="px-4 py-2 border text-right">${value.buyingPrice}</td>
+                                <td class="px-4 py-2 border text-right">${value.sellingPrice}</td>
+                                <td class="px-4 py-2 border text-center">${value.quantity}</td>
+                                <td class="px-4 py-2 border text-center"> ${value.status == 1 ? 'Active' : 'Inactive'}</td>
+                                <td class="px-4 py-2 border  flex space-x-2 justify-center">
+                                    <button onclick="viewProduct(${value.id})" class="bg-green-500 hover:bg-green-600 text-sm text-white px-3 py-1 rounded">View</button>
+                                    <button onclick="editProduct(${value.id})" class="bg-yellow-500 hover:bg-yellow-600 text-sm text-white px-3 py-1 rounded">Edit</button>
+                                    <button onclick="deleteProduct(${value.id})" class="bg-red-500 hover:bg-red-600 text-sm text-white px-3 py-1 rounded">Delete</button>
+                                </td>
+                            `;
+                            tableBody.appendChild(row);
+                        });
+                    })
+                    .catch(err => alert("Failed to load products"));
+            }
+
+            // ------ Load products on page load --------------
+            getProductsList();
+        }
+    </script>
+
+</body>

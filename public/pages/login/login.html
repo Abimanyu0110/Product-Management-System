@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-xl border border-gray-100 shadow-lg w-full max-w-md">
+        <h2 class="text-3xl font-bold text-center mb-6 text-purple-700">
+            Login
+        </h2>
+
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium">Email</label>
+                <input type="email" id="email" required
+                    class="w-full mt-1 px-3 py-2 text-sm border rounded focus:outline-none focus:border-purple-600 text-gray-600" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Password</label>
+                <input type="password" id="password" required
+                    class="w-full mt-1 px-3 py-2 text-sm border rounded focus:outline-none focus:border-purple-600 text-gray-600" />
+            </div>
+
+            <button type="button" class="w-full bg-purple-700 text-white py-2 rounded hover:bg-purple-600"
+                onclick="login()">
+                Login
+            </button>
+        </form>
+
+        <p class="text-center text-sm mt-4">
+            Don’t have an account?
+            <a href="signup" class="text-blue-600 hover:underline">
+                Signup
+            </a>
+        </p>
+    </div>
+
+</body>
+
+<!-- //---------------- For Cookie -------------------- -->
+<script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+
+<script>
+    // -------- Variables - Get Element By Ids ---------------
+    const email = document.getElementById("email")
+    const password = document.getElementById("password")
+
+    // -------- Login Function - Validations and API Calling  -----------------
+    function login() {
+        // Checks Both email and password length is equals to 0
+        if (password.value.length === 0 && email.value.length === 0) {
+            alert("Please Enter Email and Password")
+            return;
+        }
+
+        // Checks email length is equals to 0
+        if (email.value.length === 0) {
+            alert("Please Enter email!")
+            return;
+        }
+
+        // Checks for valid email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email.value)) {
+            alert("Please enter a valid email address");
+            return;
+        }
+
+        // Checks password length is equals to 0
+        if (password.value.length === 0) {
+            alert("Please Enter Password!")
+            return;
+        }
+
+        // API call - POST method
+        fetch("http://localhost:8080/api/admin/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email.value,
+                password: password.value
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Success:", data);
+                alert(data.message);
+                if (data.code === 200) {
+                    email.value = ""
+                    password.value = ""
+                    Cookies.set("userId", data.data.userId);
+                    Cookies.set("userName", data.data.userName);
+
+                    window.location.href = "/productList"; // redirect to productList
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Something went wrong");
+            });
+    }
+
+</script>
+
+</html>

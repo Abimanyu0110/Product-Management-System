@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Add Product</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-xl border border-gray-100 shadow-lg w-full max-w-md">
+        <h2 class="text-3xl font-bold text-center mb-6 text-purple-700">
+            Add Product
+        </h2>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium">Item Code <span class="text-red-500">*</span></label>
+                <input type="text" id="itemCode" required
+                    class="w-full mt-1 px-3 py-2 text-sm border rounded focus:outline-none focus:border-purple-600 text-gray-600" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Item Name <span class="text-red-500">*</span></label>
+                <input type="text" id="itemName" required
+                    class="w-full mt-1 px-3 py-2 text-sm border rounded focus:outline-none focus:border-purple-600 text-gray-600" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">MRP <span class="text-red-500">*</span></label>
+                <input type="number" id="mrp" required
+                    class="w-full mt-1 px-3 py-2 text-sm border rounded focus:outline-none focus:border-purple-600 text-gray-600" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Buying Price <span class="text-red-500">*</span></label>
+                <input type="number" id="buyingPrice" required
+                    class="w-full mt-1 px-3 py-2 text-sm border rounded focus:outline-none focus:border-purple-600 text-gray-600" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Selling Price <span class="text-red-500">*</span></label>
+                <input type="number" id="sellingPrice" required
+                    class="w-full mt-1 px-3 py-2 text-sm border rounded focus:outline-none focus:border-purple-600 text-gray-600" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Quantity <span class="text-red-500">*</span></label>
+                <input type="number" id="quantity" required
+                    class="w-full mt-1 px-3 py-2 text-sm border rounded focus:outline-none focus:border-purple-600 text-gray-600" />
+            </div>
+
+            <div class="flex space-x-2">
+                <button type="button" onclick="goBack()"
+                    class="w-full bg-gray-200 text-gray-900 py-2 rounded hover:bg-gray-300">
+                    Go Back
+                </button>
+                <button type="button" onclick="submit()"
+                    class="w-full bg-purple-700 text-white py-2 rounded hover:bg-purple-600">
+                    Submit
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+
+<script>
+    // -------- Variables - Get Element By Ids ---------------
+    const itemCode = document.getElementById("itemCode")
+    const itemName = document.getElementById("itemName")
+    const mrp = document.getElementById("mrp")
+    const buyingPrice = document.getElementById("buyingPrice")
+    const sellingPrice = document.getElementById("sellingPrice")
+    const quantity = document.getElementById("quantity")
+
+    // -------- Get Value from Cookies ---------------
+    const userId = Cookies.get("userId")
+
+    // ---------- Submit function - Basic Validation & API Calling -----------------------
+    function submit() {
+        // Checks all fields contains values
+        if (itemCode.value.length === 0 || itemName.value.length === 0 || mrp.value.length === 0
+            || buyingPrice.value.length === 0 || sellingPrice.value.length === 0
+        ) {
+            alert("All * Fields are Required")
+            return;
+        }
+
+        // API fetch - POST method
+        fetch("http://localhost:8080/api/product/manageProducts", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId: userId,
+                itemCode: itemCode.value,
+                itemName: itemName.value,
+                mrp: mrp.value,
+                buyingPrice: buyingPrice.value,
+                sellingPrice: sellingPrice.value,
+                quantity: quantity.value
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Success:", data);
+                alert(data.message);
+                if (data.code === 200) {
+                    itemCode.value = ""
+                    itemName.value = ""
+                    mrp.value = ""
+                    buyingPrice.value = ""
+                    sellingPrice.value = ""
+                    quantity.value = ""
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Something went wrong");
+            });
+    }
+
+    // ---------- Back button - Redirects to product List page --------------
+    function goBack() {
+        window.location.href = "/productList";
+    }
+
+</script>
+
+</html>

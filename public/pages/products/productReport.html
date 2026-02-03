@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-xl border border-gray-100 shadow-lg w-full max-w-lg">
+        <h2 class="text-3xl font-bold text-center mb-10 text-purple-700">
+            Product Report
+        </h2>
+
+        <div class="space-y-4">
+            <div class="flex w-full items-center border-b py-2">
+                <label class="block text-gray-600 font-bold w-1/2">Total Products</label>
+                <p id="totalProducts" class="w-1/2 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center border-b py-2">
+                <label class="block text-gray-600 font-bold w-1/2">Active Products</label>
+                <p id="activeProducts" class="w-1/2 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center border-b py-2">
+                <label class="block text-gray-600 font-bold w-1/2">Inactive Products</label>
+                <p id="inactiveProducts" class="w-1/2 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center border-b py-2">
+                <label class="block text-gray-600 font-bold w-1/2">Total Stock Quantity</label>
+                <p id="totalStockQuantity" class="w-1/2 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center border-b py-2">
+                <label class="block text-gray-600 font-bold w-1/2">Total Inventory Value</label>
+                <p id="totalInventoryValue" class="w-1/2 text-gray-500"></p>
+            </div>
+
+            <button type="button" onclick="goBack()"
+                class="w-full bg-gray-200 text-gray-900 py-2 rounded hover:bg-gray-300">
+                Go Back
+            </button>
+        </div>
+
+    </div>
+
+</body>
+
+<script>
+    // -------- Variables - Get Element By Ids ---------------
+    const totalProducts = document.getElementById("totalProducts")
+    const activeProducts = document.getElementById("activeProducts")
+    const inactiveProducts = document.getElementById("inactiveProducts")
+    const totalStockQuantity = document.getElementById("totalStockQuantity")
+    const totalInventoryValue = document.getElementById("totalInventoryValue")
+
+    // -------------- Get Product Report - API Calling ----------------
+    fetch(`http://localhost:8080/api/product/getProductReport`)
+        .then(response => response.json())
+        .then(data => {
+            console.log("Success:", data);
+
+            if (data.code === 200) {
+                const value = data.data;
+                totalProducts.innerText = value.totalProducts || 0;
+                activeProducts.innerText = value.activeProducts || 0;
+                inactiveProducts.innerText = value.inactiveProducts || 0;
+                totalStockQuantity.innerText = value.totalStockQuantity || 0;
+                totalInventoryValue.innerText = "₹ " + value.totalInventoryValue || 0.00;
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error("UI error:", error);
+            alert("Something went wrong from UI");
+        });
+
+    // ------- Back Button - Redirect to product List page -----------
+    function goBack() {
+        window.location.href = "/productList";
+    }
+
+</script>
+
+</html>

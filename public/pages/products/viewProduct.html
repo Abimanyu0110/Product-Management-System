@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>View Product</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-xl border border-gray-100 shadow-lg w-full max-w-md">
+        <h2 class="text-3xl font-bold text-center mb-10 text-purple-700">
+            View Product
+        </h2>
+
+        <div class="space-y-4">
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Item Code</label>
+                <p id="itemCode" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Item Name</label>
+                <p id="itemName" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">MRP</label>
+                <p id="mrp" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Buying Price</label>
+                <p id="buyingPrice" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Selling Price</label>
+                <p id="sellingPrice" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Quantity</label>
+                <p id="quantity" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Status</label>
+                <p id="status" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Created On</label>
+                <p id="createdOn" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Created By</label>
+                <p id="createdBy" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Updated On</label>
+                <p id="updatedOn" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <div class="flex w-full items-center">
+                <label class="block text-gray-600 font-bold w-1/3">Updated By</label>
+                <p id="updatedBy" class="w-2/3 text-gray-500"></p>
+            </div>
+
+            <button type="button" onclick="goBack()"
+                class="w-full bg-gray-200 text-gray-900 py-2 rounded hover:bg-gray-300">
+                Go Back
+            </button>
+        </div>
+
+    </div>
+
+</body>
+
+<script>
+    // -------- Variables - Get Element By Ids ---------------
+    const itemCode = document.getElementById("itemCode")
+    const itemName = document.getElementById("itemName")
+    const mrp = document.getElementById("mrp")
+    const buyingPrice = document.getElementById("buyingPrice")
+    const sellingPrice = document.getElementById("sellingPrice")
+    const quantity = document.getElementById("quantity")
+    const productStatus = document.getElementById("status")
+    const createdBy = document.getElementById("createdBy")
+    const createdOn = document.getElementById("createdOn")
+    const updatedBy = document.getElementById("updatedBy")
+    const updatedOn = document.getElementById("updatedOn")
+
+    // -------------- Get ID from Search bar ----------------
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+
+    // -------------- Get Product Details By ID - API Calling ----------------
+    fetch(`http://localhost:8080/api/product/getProductDataById?id=${productId}`)
+        .then(response => response.json())
+        .then(data => {
+            console.log("Success:", data);
+
+            if (data.code === 200) {
+                const product = data.data;
+                itemCode.innerText = product.itemCode;
+                itemName.innerText = product.itemName;
+                mrp.innerText = product.mrp;
+                buyingPrice.innerText = product.buyingPrice;
+                sellingPrice.innerText = product.sellingPrice;
+                quantity.innerText = product.quantity;
+                productStatus.innerText = product.status == 1 ? "Active" : "Inactive";
+                createdBy.innerText = product.createdBy;
+                createdOn.innerText = formatToIST(product.createdAt);
+                updatedBy.innerText = product.updatedBy || "No update done before";
+                updatedOn.innerText = formatToIST(product.updatedAt) || "No update done before";
+
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error("UI error:", error);
+            alert("Something went wrong from UI");
+        });
+
+    // ------- Back Button - Redirect to product List page -----------
+    function goBack() {
+        window.location.href = "/productList";
+    }
+
+    // ------- UTC Time to IST Converting function -----------
+    function formatToIST(timestamp) {
+        if (!timestamp || timestamp === "0000-00-00 00:00:00") return "-";
+
+        const date = new Date(timestamp.replace(" ", "T")); // NO "Z"
+
+        if (isNaN(date.getTime())) return "-";
+
+        const day = date.getDate();
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const month = months[date.getMonth()];
+        const year = date.getFullYear();
+
+        let hours = date.getHours();
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        const seconds = String(date.getSeconds()).padStart(2, "0");
+
+        const ampm = hours >= 12 ? "pm" : "am";
+        hours = hours % 12 || 12;
+
+        return `${day} ${month} ${year} ${hours}.${minutes}.${seconds} ${ampm}`;
+    }
+
+</script>
+
+</html>
