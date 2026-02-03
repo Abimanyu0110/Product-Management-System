@@ -10,7 +10,7 @@ Step 1: Required things before run application
 Step 2: Install Dependencies
 
 -> open terminal and inside the root folder run the below command
--> npm --force
+-> npm i --force
 -> This will install all the needed Dependencies
 
 Step 3: DB Creation and Table Creation
